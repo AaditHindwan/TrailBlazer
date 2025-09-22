@@ -9,10 +9,9 @@ const Sidebar = ({ isOpen, darkTheme, setDarkTheme, handleSignOut, user }) => {
 
   return (
     <div
-      className={`fixed right-0 w-64 bg-gray-900 text-white transform transition-transform duration-300 z-40
+      className={`fixed top-12 right-0 w-64 bg-gray-900 text-white transform transition-transform duration-300 z-40 shadow-xl
         ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       style={{
-        top: "3rem",
         height: "calc(100% - 3rem)",
         display: "flex",
         flexDirection: "column",
@@ -20,20 +19,29 @@ const Sidebar = ({ isOpen, darkTheme, setDarkTheme, handleSignOut, user }) => {
       }}
     >
       {/* top links */}
-      <nav className="p-4 mt-6">
-        <ul>
-          <li className="mb-4">
-            <Link to="/home" className="font-semibold text-lg">
-              Home
+      <nav className="p-6 mt-6">
+        <ul className="space-y-6">
+          <li>
+            <Link
+              to="/dashboard"
+              className="block font-semibold text-lg hover:text-indigo-400 transition-colors"
+            >
+              Dashboard
             </Link>
           </li>
-          <li className="mb-4">
-            <a href="#tasks" className="font-semibold text-lg">
+          <li>
+            <Link
+              to="/tasks"
+              className="block font-semibold text-lg hover:text-indigo-400 transition-colors"
+            >
               Tasks
-            </a>
+            </Link>
           </li>
-          <li className="mb-4">
-            <Link to="/about" className="font-semibold text-lg">
+          <li>
+            <Link
+              to="/about"
+              className="block font-semibold text-lg hover:text-indigo-400 transition-colors"
+            >
               About
             </Link>
           </li>
@@ -42,7 +50,7 @@ const Sidebar = ({ isOpen, darkTheme, setDarkTheme, handleSignOut, user }) => {
 
       {/* bottom: theme + sign out */}
       <div className="p-4 border-t border-gray-700 space-y-4">
-        {/* Theme row */}
+        {/* Theme toggle */}
         <div
           className="flex items-center justify-between cursor-pointer"
           onClick={toggleTheme}
@@ -52,7 +60,6 @@ const Sidebar = ({ isOpen, darkTheme, setDarkTheme, handleSignOut, user }) => {
         >
           <span className="font-semibold text-lg">Theme</span>
 
-          {/* switch (stopPropagation so clicking switch only toggles once) */}
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -68,12 +75,16 @@ const Sidebar = ({ isOpen, darkTheme, setDarkTheme, handleSignOut, user }) => {
                 darkTheme ? "translate-x-1" : "translate-x-8"
               }`}
             >
-              {darkTheme ? <FaMoon className="text-blue-500" /> : <FaSun className="text-yellow-400" />}
+              {darkTheme ? (
+                <FaMoon className="text-blue-500" />
+              ) : (
+                <FaSun className="text-yellow-400" />
+              )}
             </span>
           </button>
         </div>
 
-        {/* Sign Out (only show when user is logged in) */}
+        {/* Sign Out */}
         {user ? (
           <button
             onClick={handleSignOut}

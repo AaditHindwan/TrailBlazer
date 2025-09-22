@@ -12,7 +12,7 @@ const ProgressSection = ({ tasks }) => {
     <section id="progress" className="w-full max-w-2xl mb-12">
       <h2 className="text-3xl md:text-4xl font-extrabold mb-6">Task Progress</h2>
 
-      <div className="bg-gray-900 dark:bg-gray-800 rounded-2xl shadow-lg p-6 border border-gray-700 flex flex-col items-center">
+      <div className="bg-gray-800 dark:bg-gray-900 rounded-2xl shadow-lg p-6 border border-gray-700 flex flex-col items-center">
         <p className="text-lg font-medium text-gray-200 mb-4">
           {completedTasks} of {totalTasks} tasks completed
         </p>
@@ -24,7 +24,7 @@ const ProgressSection = ({ tasks }) => {
             text={`${progressPercent}%`}
             styles={buildStyles({
               textColor: "#fff",
-              pathColor: "#8b5cf6", // Violet-500
+              pathColor: "#3B82F6", // Blue-500
               trailColor: "#374151", // Gray-700
             })}
           />

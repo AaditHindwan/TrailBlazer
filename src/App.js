@@ -2,54 +2,41 @@ import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate, useNavigate, useLocation } from "react-router-dom";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
+
 import Home from "./components/Home";
 import Dashboard from "./components/Dashboard";
+import Tasks from "./components/Tasks";
 import Navbar from "./components/Navbar";
-import Sidebar from "./components/Sidebar";
 
 function App() {
   const [user, setUser] = useState(null);
-
-  // theme stored centrally and persisted
   const [darkTheme, setDarkTheme] = useState(() => {
     const saved = localStorage.getItem("darkTheme");
     return saved !== null ? JSON.parse(saved) : true;
   });
 
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
   const navigate = useNavigate();
   const location = useLocation();
-  const hideNav = ["/"]; // pages where navbar/sidebar are hidden
+  const hideNav = ["/"];
 
-  // auth listener
+  // ✅ Auth listener
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
-      if (currentUser) navigate("/dashboard");
-      else {
-        // if logged out and on protected route, send to home
-        if (location.pathname === "/dashboard") navigate("/");
-      }
     });
     return () => unsubscribe();
-  }, [navigate, location.pathname]);
+  }, []);
 
-  // persist theme and set html class for Tailwind dark:
+  // ✅ Theme handling
   useEffect(() => {
     localStorage.setItem("darkTheme", JSON.stringify(darkTheme));
-    if (darkTheme) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
+    if (darkTheme) document.documentElement.classList.add("dark");
+    else document.documentElement.classList.remove("dark");
   }, [darkTheme]);
 
   const handleSignOut = async () => {
     try {
       await signOut(auth);
-      setIsSidebarOpen(false);
-      // onAuthStateChanged will set user = null and redirect to "/"
       navigate("/");
     } catch (err) {
       console.error("Sign out failed:", err);
@@ -60,31 +47,38 @@ function App() {
     <div
       className={`min-h-screen transition-colors duration-500 ${
         darkTheme
-          ? "bg-gradient-to-r from-black  to-indigo-900 text-white"
-          : "bg-gradient-to-r from-indigo-600  to-white text-gray-900"
-      }`}
+          ? "bg-gradient-to-r from-gray-900 to-indigo-900 text-white"
+          : "bg-gradient-to-r from-indigo-600 to-white text-gray-900"
+      } ${!hideNav.includes(location.pathname) ? "pt-24" : ""}`} // ✅ Only add padding when navbar is shown
     >
-      {/* navbar + sidebar shown on all non-landing routes */}
       {!hideNav.includes(location.pathname) && (
-        <>
-          <Navbar setIsSidebarOpen={setIsSidebarOpen} isSidebarOpen={isSidebarOpen} />
-          <Sidebar
-            isOpen={isSidebarOpen}
-            darkTheme={darkTheme}
-            setDarkTheme={setDarkTheme}
-            handleSignOut={handleSignOut}
-            user={user}
-          />
-        </>
+        <Navbar
+          darkTheme={darkTheme}
+          setDarkTheme={setDarkTheme}
+          handleSignOut={handleSignOut}
+          user={user}
+        />
       )}
 
       <Routes>
-        <Route path="/" element={<Home />} />
+        {/* Root redirects logged-in users to dashboard */}
+        <Route
+          path="/"
+          element={user ? <Navigate to="/dashboard" replace /> : <Home />}
+        />
         <Route
           path="/dashboard"
-          element={user ? <Dashboard user={user} /> : <Navigate to="/" />}
+          element={user ? <Dashboard user={user} /> : <Navigate to="/" replace />}
         />
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route
+          path="/tasks"
+          element={user ? <Tasks user={user} /> : <Navigate to="/" replace />}
+        />
+        <Route
+          path="/about"
+          element={user ? <div>About Page</div> : <Navigate to="/" replace />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );

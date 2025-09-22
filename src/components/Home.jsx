@@ -13,7 +13,7 @@ const Home = () => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
-        navigate("/tasks"); // 🚀 redirect after login
+        navigate("/tasks"); 
       } else {
         setUser(null);
       }
@@ -32,7 +32,7 @@ const Home = () => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-r from-black via-gray-800 to-indigo-900 text-white text-center px-4">
-      <h1 className="text-4xl font-bold mb-6">Welcome to ＴａｓｋＭａｓｔｅｒ</h1>
+      <h1 className="text-4xl font-bold mb-6">Welcome to TrailBlazer</h1>
       <p className="text-lg mb-8">Your personal Task Manager, simplified.</p>
 
       {!user ? (

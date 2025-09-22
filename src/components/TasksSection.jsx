@@ -1,22 +1,16 @@
 import React, { useState, useEffect } from "react";
 
 const TasksSection = ({ user, onTasksChange }) => {
-  const [tasks, setTasks] = useState([]);
-  const [newTask, setNewTask] = useState("");
-
-  // 🔑 Key per user
   const storageKey = user?.email ? "tasks_" + user.email : null;
 
-  // 📥 Load tasks from localStorage
-  useEffect(() => {
-    if (!storageKey) return;
-    const stored = localStorage.getItem(storageKey);
-    if (stored) {
-      setTasks(JSON.parse(stored));
-    }
-  }, [storageKey]);
+  const [tasks, setTasks] = useState(() => {
+    if (!storageKey) return [];
+    const saved = localStorage.getItem(storageKey);
+    return saved ? JSON.parse(saved) : [];
+  });
 
-  // 💾 Save tasks + notify parent
+  const [newTask, setNewTask] = useState("");
+
   useEffect(() => {
     if (!storageKey) return;
     localStorage.setItem(storageKey, JSON.stringify(tasks));
@@ -24,33 +18,37 @@ const TasksSection = ({ user, onTasksChange }) => {
   }, [tasks, storageKey, onTasksChange]);
 
   const addTask = () => {
-    if (newTask.trim() === "") return;
-    setTasks([...tasks, { id: Date.now(), text: newTask, completed: false }]);
+    if (!newTask.trim()) return;
+    setTasks([
+      ...tasks,
+      { id: Date.now(), text: newTask, completed: false, priority: false },
+    ]);
     setNewTask("");
   };
 
-  const toggleTask = (id) => {
+  const toggleTask = (id) =>
     setTasks(
-      tasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
+      tasks.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
-  };
 
-  const deleteTask = (id) => {
-    setTasks(tasks.filter((task) => task.id !== id));
-  };
+  const togglePriority = (id) =>
+    setTasks(
+      tasks.map((t) => (t.id === id ? { ...t, priority: !t.priority } : t))
+    );
 
-  const clearAll = () => {
-    setTasks([]);
-  };
+  const deleteTask = (id) => setTasks(tasks.filter((t) => t.id !== id));
+  const clearAll = () => setTasks([]);
+
+  const sortedTasks = [...tasks].sort((a, b) => b.priority - a.priority);
 
   return (
     <section id="tasks" className="w-full max-w-2xl mb-12">
-      <h2 className="text-3xl md:text-4xl font-extrabold mb-6">Your Tasks</h2>
+      <h2 className="text-3xl md:text-4xl font-extrabold mb-6">
+        Add/Manage your Tasks
+      </h2>
 
-      <div className="rounded-2xl shadow-lg bg-gray-900 dark:bg-gray-800 p-6 border border-gray-700">
-        {/* Add Task Input */}
+      <div className="rounded-2xl shadow-lg bg-gray-800 dark:bg-gray-900 p-6 border border-gray-700">
+        {/* Add Task */}
         <div className="flex items-center w-full mb-4">
           <input
             type="text"
@@ -62,45 +60,58 @@ const TasksSection = ({ user, onTasksChange }) => {
           />
           <button
             onClick={addTask}
-            className="bg-indigo-500 hover:bg-indigo-600 px-4 py-2 rounded-r-lg text-white font-medium"
+            className="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-r-lg text-white font-medium"
           >
             Add
           </button>
         </div>
 
-        {/* Scrollable Task List */}
-        <ul className="space-y-3 max-h-64 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-green-500 scrollbar-track-gray-800 custom-scrollbar">
+        {/* Task List */}
+        <ul className="space-y-3 max-h-64 overflow-y-auto pr-2 custom-scrollbar">
           {tasks.length === 0 && (
             <p className="font-medium text-gray-400 text-center">
               No tasks yet. Add one above! 🚀
             </p>
           )}
-          {tasks.map((task) => (
+
+          {sortedTasks.map((task) => (
             <li
               key={task.id}
               className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-800 dark:bg-gray-700 border border-gray-600"
             >
               <div
-                className={`flex-1 text-left cursor-pointer text-gray-100 ${
+                className={`flex-1 text-left cursor-pointer ${
                   task.completed
                     ? "line-through text-gray-500 dark:text-gray-400"
-                    : ""
+                    : "text-gray-100"
                 }`}
                 onClick={() => toggleTask(task.id)}
               >
                 {task.text}
               </div>
 
-              <div className="flex space-x-2">
+              <div className="flex space-x-2 items-center">
+                <button
+                  onClick={() => togglePriority(task.id)}
+                  className={`text-xl rounded-full px-3 py-1 ${
+                    task.priority
+                      ? "text-yellow-400 bg-gray-700 hover:bg-gray-600"
+                      : "text-gray-400 hover:text-yellow-300 bg-gray-700 hover:bg-gray-600"
+                  }`}
+                  title="Mark as Priority"
+                >
+                  ★
+                </button>
+
                 <button
                   onClick={() => toggleTask(task.id)}
-                  className="bg-indigo-500 hover:bg-indigo-600 px-3 py-1 rounded text-white text-sm"
+                  className="bg-blue-500 hover:bg-blue-700 px-3 py-1 rounded-full text-white text-sm"
                 >
                   {task.completed ? "Undo" : "Complete"}
                 </button>
                 <button
                   onClick={() => deleteTask(task.id)}
-                  className="bg-red-500 hover:bg-red-600 px-3 py-1 rounded text-white text-sm"
+                  className="bg-red-600 hover:bg-red-700 px-3 py-1 rounded-full text-white text-sm"
                 >
                   Delete
                 </button>
@@ -109,12 +120,11 @@ const TasksSection = ({ user, onTasksChange }) => {
           ))}
         </ul>
 
-        {/* Clear All Button */}
         {tasks.length > 0 && (
           <div className="mt-4 text-right">
             <button
               onClick={clearAll}
-              className="bg-red-500 hover:bg-red-600 px-4 py-2 rounded text-white font-medium"
+              className="bg-red-600 hover:bg-red-700 px-4 py-2 rounded-full text-white font-medium"
             >
               Clear All
             </button>
@@ -122,27 +132,24 @@ const TasksSection = ({ user, onTasksChange }) => {
         )}
       </div>
 
-      {/* Custom Scrollbar CSS */}
-      {/* Custom Scrollbar CSS */}
-<style jsx>{`
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: #1f2937; /* gray-800 */
-    border-radius: 9999px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background-color: #4f46e5; /* indigo-600 */
-    border-radius: 9999px;
-  }
-  /* Firefox */
-  .custom-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: #4f46e5 #1f2937;
-  }
-`}</style>
-
+      {/* Custom Scrollbar */}
+      <style jsx>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: #1f2937; /* gray-800 */
+          border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background-color: #4f46e5; /* indigo-600 */
+          border-radius: 9999px;
+        }
+        .custom-scrollbar {
+          scrollbar-width: thin;
+          scrollbar-color: #4f46e5 #1f2937;
+        }
+      `}</style>
     </section>
   );
 };
